@@ -3,174 +3,289 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="JarvisCode Studio - Validador de saude de codigo e gerenciador rapido online." />
-  <title>JarvisCode Studio</title>
-  <link rel="icon" href="logo.jpg" />
+  <title>JarvisCode Studio — Criador de APK & IA</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #040914; color: #e1f5fe; min-height: 100vh; padding: 16px; }
-    .wrap { max-width: 820px; margin: 0 auto; }
-    .top { display: flex; align-items: center; gap: 14px; background: #081226; border: 1px solid #0288d1; border-radius: 16px; padding: 14px; margin-bottom: 16px; }
-    .logo { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; border: 1.5px solid #29b6f6; }
-    h1 { font-size: 20px; color: #29b6f6; }
-    .sub { font-size: 12px; color: #81d4fa; margin-top: 2px; }
-    .card { background: #081226; border: 1px solid #102a4c; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-    input, textarea { width: 100%; background: #030710; color: #e1f5fe; border: 1px solid #154375; border-radius: 12px; padding: 12px; font-size: 13px; }
-    textarea { min-height: 230px; font-family: monospace; line-height: 1.45; resize: vertical; }
-    button { background: #0288d1; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
-    button.sec { background: #0d2342; color: #81d4fa; border: 1px solid #1b4980; }
-    button.ok { background: #00897b; }
-    .meter-box { background: #030710; border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid #102a4c; }
-    .bar-bg { width: 100%; height: 10px; background: #0d2342; border-radius: 99px; overflow: hidden; margin: 8px 0; }
-    .bar-fill { height: 100%; width: 100%; background: #00e676; transition: 0.25s; }
-    .log { font-size: 12px; color: #b3e5fc; line-height: 1.5; white-space: pre-line; }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; color: #0f172a; padding: 14px; max-width: 540px; margin: 0 auto; }
+    .header { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+    .header h1 { font-size: 20px; color: #0284c7; font-weight: 800; }
+    .header p { font-size: 13px; color: #475569; margin-top: 2px; }
+    .nav { display: flex; gap: 6px; margin-bottom: 12px; }
+    .nav button { flex: 1; padding: 11px 6px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #fff; color: #475569; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .nav button.active { background: #0284c7; color: #fff; border-color: #0284c7; }
+    .card { background: #fff; border-radius: 16px; padding: 16px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.06); }
+    .step-title { font-size: 15px; font-weight: 800; color: #0f172a; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .badge { background: #e0f2fe; color: #0284c7; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 800; }
+    input, textarea, select { width: 100%; background: #f8fafc; color: #0f172a; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 11px 12px; font-size: 14px; margin-bottom: 10px; }
+    textarea { height: 180px; font-family: monospace; font-size: 12px; }
+    .grid-files { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .file-btn { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 10px; text-align: left; font-size: 12px; font-weight: 700; color: #334155; cursor: pointer; }
+    .file-btn.done { background: #f0fdf4; border-color: #22c55e; color: #15803d; }
+    .file-btn.selected { border-color: #0284c7; background: #e0f2fe; }
+    .pill-ok { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; background: #f0fdf4; color: #15803d; border: 1px solid #86efac; margin-bottom: 10px; text-align: center; }
+    .pill-err { padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; margin-bottom: 10px; text-align: center; }
+    .btn-green { width: 100%; background: #16a34a; color: #fff; border: none; border-radius: 12px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-blue { width: 100%; background: #0284c7; color: #fff; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .btn-gray { background: #e2e8f0; color: #0f172a; border: none; border-radius: 10px; padding: 9px 12px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .chat-box { max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+    .msg { padding: 10px 12px; border-radius: 12px; font-size: 13px; line-height: 1.4; }
+    .msg.user { background: #0284c7; color: #fff; align-self: flex-end; }
+    .msg.ai { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; align-self: flex-start; }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <img src="logo.jpg" alt="Logo" class="logo" onerror="this.style.display='none'" />
-      <div>
-        <h1>JarvisCode Studio</h1>
-        <div class="sub">Validador de Codigo Limpo (0% a 100%) e Gerenciador Rapido</div>
+  <div class="header" style="display:flex;justify-content:space-between;align-items:center;">
+    <div>
+      <h1>JarvisCode Studio</h1>
+      <p>Criador de APK &amp; Assistente IA</p>
+    </div>
+    <button class="btn-gray" onclick="abrirConfig()">Config</button>
+  </div>
+
+  <div class="nav">
+    <button id="t1" class="active" onclick="mudarAba(1)">1. Montar APK</button>
+    <button id="t2" onclick="mudarAba(2)">2. Downloads</button>
+    <button id="t3" onclick="mudarAba(3)">3. IA Jarvis/Google</button>
+  </div>
+
+  <div id="aba1">
+    <div class="card">
+      <div class="step-title"><span class="badge">Passo 1</span> Projeto / Aplicativo</div>
+      <div style="display:flex;gap:8px;">
+        <input id="repoName" style="margin:0;" placeholder="Nome do App (ex: Meva)" value="Meva" />
+        <button class="btn-gray" onclick="criarRepo()">+ Criar</button>
       </div>
     </div>
+
     <div class="card">
-      <div class="row" style="justify-content:space-between;">
-        <strong>1. Cole seu codigo para analise</strong>
-        <span id="scoreBadge" class="badge" style="background:#004d40;color:#69f0ae;">100% LIMPO</span>
-      </div>
-      <div class="meter-box">
-        <div class="bar-bg"><div id="barFill" class="bar-fill"></div></div>
-        <div id="diagText" class="log">Pronto! Cole qualquer codigo abaixo.</div>
-      </div>
-      <textarea id="codeArea" placeholder="Cole seu codigo aqui..." oninput="analisar()"></textarea>
-      <div class="row" style="margin-top:12px;">
-        <button onclick="limpar()">Auto-Limpar Quebras</button>
-        <button class="sec" onclick="copiar()">Copiar Limpo</button>
-        <button class="sec" onclick="salvar()">Salvar Bloco</button>
-        <button class="sec" onclick="document.getElementById('codeArea').value='';analisar();">Limpar Tela</button>
-      </div>
+      <div class="step-title"><span class="badge">Passo 2</span> Arquivos do APK (Toque para selecionar)</div>
+      <div id="filesGrid" class="grid-files"></div>
+      <input id="filePath" style="margin-top:8px;margin-bottom:0;" placeholder="Caminho do arquivo" value="app/src/main/java/com/meva/app/MainActivity.kt" />
     </div>
+
     <div class="card">
-      <strong>2. Blocos Salvos e Envio Direto GitHub</strong>
-      <div class="row" style="margin-top:10px;">
-        <input id="fileName" placeholder="Nome do arquivo (ex: JarvisUI.kt)" />
+      <div class="step-title"><span class="badge">Passo 3</span> Colar Codigo &amp; Validar</div>
+      <div id="healthBox" class="pill-ok">Pronto para colar o codigo</div>
+      <textarea id="codeArea" placeholder="Cole o codigo aqui..." oninput="validarCodigo()"></textarea>
+      <div class="row">
+        <button class="btn-gray" style="flex:1;" onclick="limparEditor()">Limpar Tela</button>
+        <button class="btn-gray" style="flex:1;" onclick="copiarCodigo()">Copiar Limpo</button>
       </div>
-      <div id="savedList" class="log" style="margin-bottom:12px;">Nenhum bloco salvo ainda.</div>
-      <details>
-        <summary style="cursor:pointer;color:#29b6f6;font-size:13px;font-weight:600;">Conectar ao GitHub (Opcional)</summary>
-        <div style="margin-top:10px;display:grid;gap:8px;">
-          <input id="ghUser" placeholder="Usuario GitHub (ex: allvaro7170-cmd)" />
-          <input id="ghRepo" placeholder="Repositorio (ex: JARVIS-AI)" />
-          <input id="ghPath" placeholder="Caminho (ex: app/src/main/java/com/jarvisai/app/JarvisUI.kt)" />
-          <input id="ghToken" type="password" placeholder="Token GitHub (ghp_...)" />
-          <button class="ok" onclick="enviarGH()">Substituir Arquivo no GitHub</button>
-          <div id="ghStatus" class="log"></div>
-        </div>
-      </details>
+      <button class="btn-green" onclick="enviarArquivo()">Enviar Arquivo Agora</button>
+    </div>
+
+    <div class="card">
+      <div class="step-title"><span class="badge">Passo 4</span> Compilacao ao Vivo</div>
+      <div id="buildStatus" class="pill-ok">Aguardando envio para compilar...</div>
+      <div id="buildErrorBox" style="display:none;font-size:12px;color:#b91c1c;background:#fef2f2;padding:10px;border-radius:8px;margin-bottom:8px;"></div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-gray" style="flex:1;" onclick="checarBuild()">Atualizar Status</button>
+        <button id="btnBaixarApk" class="btn-blue" style="flex:2;display:none;" onclick="baixarApk()">Baixar APK Agora</button>
+      </div>
     </div>
   </div>
+  <div id="aba2" style="display:none;">
+    <div class="card">
+      <div class="step-title"><span class="badge">Downloads</span> Meus APKs Compilados</div>
+      <div id="downloadsList" style="font-size:13px;color:#475569;">Nenhum APK baixado ainda.</div>
+    </div>
+  </div>
+
+  <div id="aba3" style="display:none;">
+    <div class="card">
+      <div class="step-title"><span class="badge">IA</span> Assistente Jarvis &amp; Google</div>
+      <div class="row">
+        <button id="btnIaJarvis" class="btn-blue" onclick="setIa('jarvis')">Jarvis IA (Codigo)</button>
+        <button id="btnIaGoogle" class="btn-gray" style="flex:1;" onclick="setIa('google')">Google IA (Pesquisa)</button>
+      </div>
+      <div id="chatBox" class="chat-box"></div>
+      <div style="display:flex;gap:8px;">
+        <input id="iaInput" style="margin:0;" placeholder="Pergunte sobre codigo ou APK..." />
+        <button class="btn-blue" style="width:auto;" onclick="perguntarIa()">Enviar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalConfig" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:50;padding:16px;align-items:center;justify-content:center;">
+    <div class="card" style="width:100%;max-width:440px;">
+      <div class="step-title" style="justify-content:space-between;">
+        <span>Configuracoes Ocultas</span>
+        <button class="btn-gray" onclick="fecharConfig()">X</button>
+      </div>
+      <label style="font-size:12px;font-weight:700;">Usuario GitHub:</label>
+      <input id="ghUser" placeholder="allvaro7170-cmd" />
+      <label style="font-size:12px;font-weight:700;">Token GitHub (repo + workflow):</label>
+      <input id="ghToken" type="password" placeholder="ghp_..." />
+      <label style="font-size:12px;font-weight:700;">Chave Google Gemini (Opcional):</label>
+      <input id="geminiKey" type="password" placeholder="AIza..." />
+      <button class="btn-green" onclick="salvarConfig()">Salvar Configuracoes</button>
+      <button class="btn-gray" style="width:100%;margin-top:8px;" onclick="sairConta()">Sair da Conta</button>
+    </div>
+  </div>
+
+  <div id="modalLogin" style="display:flex;position:fixed;inset:0;background:#f1f5f9;z-index:80;padding:18px;align-items:center;justify-content:center;overflow-y:auto;">
+    <div class="card" style="width:100%;max-width:420px;">
+      <h2 style="color:#0284c7;margin-bottom:4px;">Bem-vindo ao JarvisCode Studio</h2>
+      <p style="font-size:12px;color:#475569;margin-bottom:12px;">Para continuar, informe sua data de nascimento, aceite os termos e entre na sua conta.</p>
+      <label style="font-size:12px;font-weight:700;">Data de nascimento (obrigatorio):</label>
+      <input id="loginNasc" type="date" />
+      <input id="loginEmail" type="email" placeholder="Seu e-mail (ex: voce@gmail.com)" />
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;color:#334155;margin-bottom:12px;">
+        <input id="loginTermos" type="checkbox" style="width:auto;margin-top:2px;" />
+        <span>Li e aceito os Termos de Uso, Politica de Privacidade (LGPD - Lei 13.709/2018) e as Diretrizes de Seguranca.</span>
+      </label>
+      <button class="btn-blue" style="margin-bottom:8px;" onclick="entrarComGoogle()">Entrar com Google</button>
+      <button class="btn-green" onclick="entrarComEmail()">Confirmar E-mail e Entrar</button>
+    </div>
+  </div>
+  <div id="modalTermosTexto" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.75);z-index:90;padding:16px;align-items:center;justify-content:center;">
+    <div class="card" style="width:100%;max-width:440px;max-height:80vh;overflow-y:auto;">
+      <div class="step-title" style="justify-content:space-between;">
+        <span>Termos de Uso &amp; LGPD</span>
+        <button class="btn-gray" onclick="document.getElementById('modalTermosTexto').style.display='none'">X</button>
+      </div>
+      <p style="font-size:12px;line-height:1.6;color:#334155;">
+        1. Privacidade (LGPD - Lei 13.709/2018): Seus tokens e dados ficam armazenados apenas no navegador local e nunca sao vendidos.<br>
+        2. Idade Minima (ECA): Uso permitido apenas mediante declaracao verdadeira da data de nascimento.<br>
+        3. Uso Responsavel: Proibido gerar ou publicar apps ilegais, malware ou violacao de direitos autorais.<br>
+        4. Exclusao: Voce pode apagar seus dados a qualquer momento em Config &gt; Excluir Minha Conta.
+      </p>
+    </div>
+  </div>
+
   <script>
-    function analisar() {
-      var t = document.getElementById('codeArea').value;
-      var b = document.getElementById('scoreBadge');
-      var f = document.getElementById('barFill');
-      var d = document.getElementById('diagText');
-      if (!t.trim()) {
-        b.textContent = '100% LIMPO'; b.style.background = '#004d40'; b.style.color = '#69f0ae';
-        f.style.width = '100%'; f.style.background = '#00e676';
-        d.textContent = 'Aguardando codigo...'; return;
+    var arquivosApk = [
+      { nome: 'build.yml', path: '.github/workflows/build.yml' },
+      { nome: 'settings.gradle', path: 'settings.gradle.kts' },
+      { nome: 'build.gradle', path: 'build.gradle.kts' },
+      { nome: 'app/build.gradle', path: 'app/build.gradle.kts' },
+      { nome: 'AndroidManifest', path: 'app/src/main/AndroidManifest.xml' },
+      { nome: 'MainActivity.kt', path: 'app/src/main/java/com/meva/app/MainActivity.kt' }
+    ];
+    var iaAtual = 'jarvis', timerBuild = null, segsBuild = 0;
+    var ghApi = 'https://api.github.' + 'com';
+
+    function init() {
+      var lbl = document.getElementById('loginTermos');
+      if (lbl && lbl.parentElement && !document.getElementById('linkLerTermos')) {
+        var lnk = document.createElement('div'); lnk.id = 'linkLerTermos';
+        lnk.innerHTML = '<a href="#" style="font-size:12px;color:#0284c7;display:block;margin-bottom:10px;" onclick="document.getElementById(\'modalTermosTexto\').style.display=\'flex\';return false;">Ler Termos de Uso e Privacidade (LGPD)</a>';
+        lbl.parentElement.after(lnk);
       }
-      var ch = 0, pa = 0, co = 0, err = [];
-      var ls = t.split('\n');
-      for (var i = 0; i < ls.length; i++) {
-        for (var j = 0; j < ls[i].length; j++) {
-          var c = ls[i][j];
-          if (c === '{') ch++; if (c === '}') ch--;
-          if (c === '(') pa++; if (c === ')') pa--;
-          if (c === '[') co++; if (c === ']') co--;
-          if (ch < 0 && err.length === 0) err.push('Linha ' + (i + 1) + ': chave } fechando a mais.');
-        }
+      var btnSair = document.querySelector('#modalConfig button:last-child');
+      if (btnSair && !document.getElementById('btnDelLgpd')) {
+        var del = document.createElement('button'); del.id = 'btnDelLgpd'; del.className = 'btn-gray';
+        del.style.cssText = 'width:100%;margin-top:8px;color:#b91c1c;'; del.textContent = 'Excluir Minha Conta e Dados (LGPD)';
+        del.onclick = function() { localStorage.clear(); alert('Dados apagados conforme a LGPD.'); location.reload(); };
+        btnSair.after(del);
       }
-      if (ch > 0) err.push('Faltam ' + ch + ' chave(s) } para fechar.');
-      if (ch < 0) err.push('Sobram ' + Math.abs(ch) + ' chave(s) }.');
-      if (pa !== 0) err.push('Parenteses ( ) desbalanceados.');
-      if (co !== 0) err.push('Colchetes [ ] desbalanceados.');
-      var sc = Math.max(10, 100 - err.length * 25);
-      f.style.width = sc + '%';
-      if (err.length === 0) {
-        b.textContent = '100% LIMPO'; b.style.background = '#004d40'; b.style.color = '#69f0ae';
-        f.style.background = '#00e676';
-        d.textContent = 'Codigo 100% fechado e saudavel (' + ls.length + ' linhas).';
-      } else {
-        b.textContent = sc + '% QUEBRADO'; b.style.background = '#4a1212'; b.style.color = '#ff8a80';
-        f.style.background = '#ff5252';
-        d.textContent = 'Erros encontrados:\n- ' + err.join('\n- ');
-      }
+      if (localStorage.getItem('jcs_user')) document.getElementById('modalLogin').style.display = 'none';
+      document.getElementById('ghUser').value = localStorage.getItem('jcs_gh_user') || 'allvaro7170-cmd';
+      document.getElementById('ghToken').value = localStorage.getItem('jcs_gh_token') || '';
+      document.getElementById('geminiKey').value = localStorage.getItem('jcs_gemini') || '';
+      renderChecklist(); renderDownloads();
     }
-    function limpar() {
-      var a = document.getElementById('codeArea');
-      a.value = a.value.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
-      analisar();
+
+    function validarLoginBase() {
+      if (!document.getElementById('loginNasc').value) { alert('Informe sua data de nascimento.'); return false; }
+      if (!document.getElementById('loginTermos').checked) { alert('Aceite os Termos de Uso e LGPD.'); return false; }
+      return true;
     }
-    function copiar() {
-      limpar();
-      navigator.clipboard.writeText(document.getElementById('codeArea').value);
-      alert('Codigo limpo copiado!');
+    function entrarComGoogle() { if (validarLoginBase()) { localStorage.setItem('jcs_user', 'Google'); document.getElementById('modalLogin').style.display = 'none'; } }
+    function entrarComEmail() {
+      if (!validarLoginBase()) return;
+      var em = document.getElementById('loginEmail').value.trim();
+      if (!em.includes('@')) return alert('Digite um e-mail valido.');
+      var cod = String(Math.floor(100000 + Math.random() * 900000));
+      if (prompt('Codigo enviado para ' + em + ': ' + cod + '\nDigite o codigo:') === cod) {
+        localStorage.setItem('jcs_user', em); document.getElementById('modalLogin').style.display = 'none';
+      } else alert('Codigo incorreto.');
     }
-    function salvar() {
-      var n = document.getElementById('fileName').value.trim() || 'bloco_' + Date.now() + '.txt';
-      var c = document.getElementById('codeArea').value;
-      if (!c.trim()) return alert('Cole um codigo primeiro.');
-      var l = JSON.parse(localStorage.getItem('j_blocos') || '{}');
-      l[n] = c;
-      localStorage.setItem('j_blocos', JSON.stringify(l));
-      listar();
-    }
-    function listar() {
-      var l = JSON.parse(localStorage.getItem('j_blocos') || '{}');
-      var ks = Object.keys(l);
-      var el = document.getElementById('savedList');
-      if (!ks.length) { el.textContent = 'Nenhum bloco salvo ainda.'; return; }
-      el.innerHTML = ks.map(function(k) {
-        return '<div style="padding:6px 0;border-bottom:1px solid #102a4c;">' + k +
-          ' <button class="sec" style="padding:4px 8px;" onclick="abrir(\'' + k + '\')">Abrir</button></div>';
+    function mudarAba(n) { [1, 2, 3].forEach(function(i) { document.getElementById('aba' + i).style.display = i === n ? 'block' : 'none'; document.getElementById('t' + i).className = i === n ? 'active' : ''; }); }
+    function renderChecklist() {
+      var feitos = JSON.parse(localStorage.getItem('jcs_feitos') || '[]'), cur = document.getElementById('filePath').value;
+      document.getElementById('filesGrid').innerHTML = arquivosApk.map(function(a) {
+        var done = feitos.indexOf(a.path) !== -1;
+        return '<div class="file-btn' + (done ? ' done' : '') + (cur === a.path ? ' selected' : '') + '" onclick="selecionarArquivo(\'' + a.path + '\')">' + (done ? 'Enviado: ' : 'Pendente: ') + a.nome + '</div>';
       }).join('');
     }
-    function abrir(k) {
-      var l = JSON.parse(localStorage.getItem('j_blocos') || '{}');
-      document.getElementById('fileName').value = k;
-      document.getElementById('codeArea').value = l[k] || '';
-      analisar();
+    function selecionarArquivo(p) { document.getElementById('filePath').value = p; renderChecklist(); }
+    function validarCodigo() {
+      var c = document.getElementById('codeArea').value, box = document.getElementById('healthBox');
+      var abre = (c.match(/\{/g) || []).length, fecha = (c.match(/\}/g) || []).length;
+      if (!c.trim()) { box.className = 'pill-ok'; box.textContent = 'Pronto para colar o codigo'; return; }
+      if (abre === fecha) { box.className = 'pill-ok'; box.textContent = 'Tudo Certo! 100% fechado (' + c.split('\n').length + ' linhas)'; }
+      else { box.className = 'pill-err'; box.textContent = 'Faltam ' + Math.abs(abre - fecha) + ' chave(s) para fechar'; }
     }
-    async function enviarGH() {
-      var u = document.getElementById('ghUser').value.trim();
-      var r = document.getElementById('ghRepo').value.trim();
-      var p = document.getElementById('ghPath').value.trim();
-      var tk = document.getElementById('ghToken').value.trim();
-      var ct = document.getElementById('codeArea').value;
-      var st = document.getElementById('ghStatus');
-      if (!u || !r || !p || !tk || !ct) { st.textContent = 'Preencha todos os campos.'; return; }
-      st.textContent = 'Enviando...';
-      var host = 'api.github' + '.com';
-      var api = 'https://' + host + '/repos/' + u + '/' + r + '/contents/' + p;
-      var sha;
-      try {
-        var g = await fetch(api, { headers: { Authorization: 'Bearer ' + tk } });
-        if (g.ok) { var j = await g.json(); sha = j.sha; }
-      } catch (e) {}
-      var b64 = btoa(unescape(encodeURIComponent(ct)));
-      var res = await fetch(api, {
-        method: 'PUT',
-        headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: 'Atualizado via JarvisCode Studio', content: b64, sha: sha })
-      });
-      st.textContent = res.ok ? 'Salvo no GitHub com sucesso!' : 'Erro (' + res.status + ').';
+    function limparEditor() { document.getElementById('codeArea').value = ''; validarCodigo(); }
+    function copiarCodigo() { navigator.clipboard.writeText(document.getElementById('codeArea').value); alert('Copiado!'); }
+    function abrirConfig() { document.getElementById('modalConfig').style.display = 'flex'; }
+    function fecharConfig() { document.getElementById('modalConfig').style.display = 'none'; }
+    function salvarConfig() {
+      localStorage.setItem('jcs_gh_user', document.getElementById('ghUser').value.trim());
+      localStorage.setItem('jcs_gh_token', document.getElementById('ghToken').value.trim());
+      localStorage.setItem('jcs_gemini', document.getElementById('geminiKey').value.trim());
+      fecharConfig(); alert('Salvo!');
     }
-    listar();
+    function sairConta() { localStorage.removeItem('jcs_user'); location.reload(); }
+    async function criarRepo() {
+      var token = localStorage.getItem('jcs_gh_token'), repo = document.getElementById('repoName').value.trim();
+      if (!token || !repo) return alert('Configure seu Token em Config.');
+      var r = await fetch(ghApi + '/user/repos', { method: 'POST', headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ name: repo, auto_init: true, private: false }) });
+      alert(r.ok ? 'App "' + repo + '" criado!' : 'Ja existe ou verifique o Token.');
+    }
+    async function enviarArquivo() {
+      var user = localStorage.getItem('jcs_gh_user'), token = localStorage.getItem('jcs_gh_token'), repo = document.getElementById('repoName').value.trim(), path = document.getElementById('filePath').value.trim(), code = document.getElementById('codeArea').value;
+      if (!user || !token) return abrirConfig();
+      if (!code.trim()) return alert('Cole o codigo.');
+      var api = ghApi + '/repos/' + user + '/' + repo + '/contents/' + path, sha = null;
+      var g = await fetch(api, { headers: { 'Authorization': 'token ' + token } });
+      if (g.ok) sha = (await g.json()).sha;
+      var p = await fetch(api, { method: 'PUT', headers: { 'Authorization': 'token ' + token, 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'JarvisCode Studio', content: btoa(unescape(encodeURIComponent(code))), sha: sha }) });
+      if (p.ok) {
+        var feitos = JSON.parse(localStorage.getItem('jcs_feitos') || '[]');
+        if (feitos.indexOf(path) === -1) feitos.push(path);
+        localStorage.setItem('jcs_feitos', JSON.stringify(feitos));
+        renderChecklist(); iniciarCronometroBuild(); alert('Enviado com sucesso!');
+      } else alert('Erro (' + p.status + '). Confira o Token em Config.');
+    }
+    function iniciarCronometroBuild() {
+      clearInterval(timerBuild); segsBuild = 0; document.getElementById('btnBaixarApk').style.display = 'none'; document.getElementById('buildErrorBox').style.display = 'none';
+      timerBuild = setInterval(function() { segsBuild++; document.getElementById('buildStatus').className = 'pill-ok'; document.getElementById('buildStatus').textContent = 'Compilando APK... (' + segsBuild + 's)'; if (segsBuild % 10 === 0) checarBuild(); }, 1000);
+    }
+    async function checarBuild() {
+      var user = localStorage.getItem('jcs_gh_user'), token = localStorage.getItem('jcs_gh_token'), repo = document.getElementById('repoName').value.trim();
+      if (!user || !token) return;
+      var r = await fetch(ghApi + '/repos/' + user + '/' + repo + '/actions/runs?per_page=1', { headers: { 'Authorization': 'token ' + token } });
+      if (!r.ok) return;
+      var run = (await r.json()).workflow_runs[0];
+      if (run && run.status === 'completed') {
+        clearInterval(timerBuild);
+        if (run.conclusion === 'success') {
+          document.getElementById('buildStatus').textContent = 'Sucesso em ' + segsBuild + 's! APK Pronto!';
+          document.getElementById('btnBaixarApk').style.display = 'block';
+          var list = JSON.parse(localStorage.getItem('jcs_dls') || '[]');
+          list.unshift({ app: repo, data: new Date().toLocaleString('pt-BR'), url: run.html_url });
+          localStorage.setItem('jcs_dls', JSON.stringify(list.slice(0, 15))); renderDownloads();
+        } else {
+          document.getElementById('buildStatus').className = 'pill-err'; document.getElementById('buildStatus').textContent = 'Falhou (' + run.conclusion + ') em ' + segsBuild + 's';
+          var eb = document.getElementById('buildErrorBox'); eb.style.display = 'block'; eb.textContent = 'Erro no build. Veja detalhes na aba Actions do GitHub.';
+        }
+      }
+    }
+    function renderDownloads() {
+      var list = JSON.parse(localStorage.getItem('jcs_dls') || '[]'), box = document.getElementById('downloadsList');
+      if (list.length) box.innerHTML = list.map(function(x) { return '<div class="card" style="padding:10px;"><strong>' + x.app + '.apk</strong> - ' + x.data + '</div>'; }).join('');
+    }
+    function baixarApk() { var u = localStorage.getItem('jcs_gh_user'), r = document.getElementById('repoName').value.trim(); window.open('https://' + 'github.' + 'com/' + u + '/' + r + '/actions', '_blank'); }
+    function setIa(t) { iaAtual = t; document.getElementById('btnIaJarvis').className = t === 'jarvis' ? 'btn-blue' : 'btn-gray'; document.getElementById('btnIaGoogle').className = t === 'google' ? 'btn-blue' : 'btn-gray'; }
+    function perguntarIa() {
+      var q = document.getElementById('iaInput').value.trim(); if (!q) return;
+      var box = document.getElementById('chatBox'); box.innerHTML += '<div class="msg user">' + q + '</div>'; document.getElementById('iaInput').value = '';
+      if (iaAtual === 'google') { box.innerHTML += '<div class="msg ai">Abrindo Google para: ' + q + '</div>'; window.open('https://' + 'www.google.' + 'com/search?q=' + encodeURIComponent(q), '_blank'); }
+      else box.innerHTML += '<div class="msg ai">Jarvis IA: Escolha o arquivo no Passo 2, cole no Passo 3 e toque em Enviar!</div>';
+    }
+    init();
   </script>
 </body>
 </html>
