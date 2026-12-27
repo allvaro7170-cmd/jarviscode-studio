@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="JarvisCode Studio - Validador de saude de codigo e gerenciador rapido online." />
+  <title>JarvisCode Studio</title>
+  <link rel="icon" href="logo.jpg" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #040914; color: #e1f5fe; min-height: 100vh; padding: 16px; }
+    .wrap { max-width: 820px; margin: 0 auto; }
+    .top { display: flex; align-items: center; gap: 14px; background: #081226; border: 1px solid #0288d1; border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+    .logo { width: 58px; height: 58px; border-radius: 12px; object-fit: cover; border: 1.5px solid #29b6f6; }
+    h1 { font-size: 20px; color: #29b6f6; }
+    .sub { font-size: 12px; color: #81d4fa; margin-top: 2px; }
+    .card { background: #081226; border: 1px solid #102a4c; border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    input, textarea { width: 100%; background: #030710; color: #e1f5fe; border: 1px solid #154375; border-radius: 12px; padding: 12px; font-size: 13px; }
+    textarea { min-height: 230px; font-family: monospace; line-height: 1.45; resize: vertical; }
+    button { background: #0288d1; color: #fff; border: none; border-radius: 10px; padding: 10px 14px; font-weight: 600; font-size: 13px; cursor: pointer; }
+    button.sec { background: #0d2342; color: #81d4fa; border: 1px solid #1b4980; }
+    button.ok { background: #00897b; }
+    .meter-box { background: #030710; border-radius: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid #102a4c; }
+    .bar-bg { width: 100%; height: 10px; background: #0d2342; border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .bar-fill { height: 100%; width: 100%; background: #00e676; transition: 0.25s; }
+    .log { font-size: 12px; color: #b3e5fc; line-height: 1.5; white-space: pre-line; }
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 99px; font-size: 11px; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <img src="logo.jpg" alt="Logo" class="logo" onerror="this.style.display='none'" />
+      <div>
+        <h1>JarvisCode Studio</h1>
+        <div class="sub">Validador de Codigo Limpo (0% a 100%) e Gerenciador Rapido</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;">
+        <strong>1. Cole seu codigo para analise</strong>
+        <span id="scoreBadge" class="badge" style="background:#004d40;color:#69f0ae;">100% LIMPO</span>
+      </div>
+      <div class="meter-box">
+        <div class="bar-bg"><div id="barFill" class="bar-fill"></div></div>
+        <div id="diagText" class="log">Pronto! Cole qualquer codigo abaixo.</div>
+      </div>
+      <textarea id="codeArea" placeholder="Cole seu codigo aqui..." oninput="analisar()"></textarea>
+      <div class="row" style="margin-top:12px;">
+        <button onclick="limpar()">Auto-Limpar Quebras</button>
+        <button class="sec" onclick="copiar()">Copiar Limpo</button>
+        <button class="sec" onclick="salvar()">Salvar Bloco</button>
+        <button class="sec" onclick="document.getElementById('codeArea').value='';analisar();">Limpar Tela</button>
+      </div>
+    </div>
+    <div class="card">
+      <strong>2. Blocos Salvos e Envio Direto GitHub</strong>
+      <div class="row" style="margin-top:10px;">
+        <input id="fileName" placeholder="Nome do arquivo (ex: JarvisUI.kt)" />
+      </div>
+      <div id="savedList" class="log" style="margin-bottom:12px;">Nenhum bloco salvo ainda.</div>
+      <details>
+        <summary style="cursor:pointer;color:#29b6f6;font-size:13px;font-weight:600;">Conectar ao GitHub (Opcional)</summary>
+        <div style="margin-top:10px;display:grid;gap:8px;">
+          <input id="ghUser" placeholder="Usuario GitHub (ex: allvaro7170-cmd)" />
+          <input id="ghRepo" placeholder="Repositorio (ex: JARVIS-AI)" />
+          <input id="ghPath" placeholder="Caminho (ex: app/src/main/java/com/jarvisai/app/JarvisUI.kt)" />
+          <input id="ghToken" type="password" placeholder="Token GitHub (ghp_...)" />
+          <button class="ok" onclick="enviarGH()">Substituir Arquivo no GitHub</button>
+          <div id="ghStatus" class="log"></div>
+        </div>
+      </details>
+    </div>
+  </div>
+  <script>
+    function analisar() {
+      var t = document.getElementById('codeArea').value;
+      var b = document.getElementById('scoreBadge');
+      var f = document.getElementById('barFill');
+      var d = document.getElementById('diagText');
+      if (!t.trim()) {
+        b.textContent = '100% LIMPO'; b.style.background = '#004d40'; b.style.color = '#69f0ae';
+        f.style.width = '100%'; f.style.background = '#00e676';
+        d.textContent = 'Aguardando codigo...'; return;
+      }
+      var ch = 0, pa = 0, co = 0, err = [];
+      var ls = t.split('\n');
+      for (var i = 0; i < ls.length; i++) {
+        for (var j = 0; j < ls[i].length; j++) {
+          var c = ls[i][j];
+          if (c === '{') ch++; if (c === '}') ch--;
+          if (c === '(') pa++; if (c === ')') pa--;
+          if (c === '[') co++; if (c === ']') co--;
+          if (ch < 0 && err.length === 0) err.push('Linha ' + (i + 1) + ': chave } fechando a mais.');
+        }
+      }
+      if (ch > 0) err.push('Faltam ' + ch + ' chave(s) } para fechar.');
+      if (ch < 0) err.push('Sobram ' + Math.abs(ch) + ' chave(s) }.');
+      if (pa !== 0) err.push('Parenteses ( ) desbalanceados.');
+      if (co !== 0) err.push('Colchetes [ ] desbalanceados.');
+      var sc = Math.max(10, 100 - err.length * 25);
+      f.style.width = sc + '%';
+      if (err.length === 0) {
+        b.textContent = '100% LIMPO'; b.style.background = '#004d40'; b.style.color = '#69f0ae';
+        f.style.background = '#00e676';
+        d.textContent = 'Codigo 100% fechado e saudavel (' + ls.length + ' linhas).';
+      } else {
+        b.textContent = sc + '% QUEBRADO'; b.style.background = '#4a1212'; b.style.color = '#ff8a80';
+        f.style.background = '#ff5252';
+        d.textContent = 'Erros encontrados:\n- ' + err.join('\n- ');
+      }
+    }
+    function limpar() {
+      var a = document.getElementById('codeArea');
+      a.value = a.value.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
+      analisar();
+    }
+    function copiar() {
+      limpar();
+      navigator.clipboard.writeText(document.getElementById('codeArea').value);
+      alert('Codigo limpo copiado!');
+    }
+    function salvar() {
+      var n = document.getElementById('fileName').value.trim() || 'bloco_' + Date.now() + '.txt';
+      var c = document.getElementById('codeArea').value;
+      if (!c.trim()) return alert('Cole um codigo primeiro.');
+      var l = JSON.parse(localStorage.getItem('j_blocos') || '{}');
+      l[n] = c;
+      localStorage.setItem('j_blocos', JSON.stringify(l));
+      listar();
+    }
+    function listar() {
+      var l = JSON.parse(localStorage.getItem('j_blocos') || '{}');
+      var ks = Object.keys(l);
+      var el = document.getElementById('savedList');
+      if (!ks.length) { el.textContent = 'Nenhum bloco salvo ainda.'; return; }
+      el.innerHTML = ks.map(function(k) {
+        return '<div style="padding:6px 0;border-bottom:1px solid #102a4c;">' + k +
+          ' <button class="sec" style="padding:4px 8px;" onclick="abrir(\'' + k + '\')">Abrir</button></div>';
+      }).join('');
+    }
+    function abrir(k) {
+      var l = JSON.parse(localStorage.getItem('j_blocos') || '{}');
+      document.getElementById('fileName').value = k;
+      document.getElementById('codeArea').value = l[k] || '';
+      analisar();
+    }
+    async function enviarGH() {
+      var u = document.getElementById('ghUser').value.trim();
+      var r = document.getElementById('ghRepo').value.trim();
+      var p = document.getElementById('ghPath').value.trim();
+      var tk = document.getElementById('ghToken').value.trim();
+      var ct = document.getElementById('codeArea').value;
+      var st = document.getElementById('ghStatus');
+      if (!u || !r || !p || !tk || !ct) { st.textContent = 'Preencha todos os campos.'; return; }
+      st.textContent = 'Enviando...';
+      var host = 'api.github' + '.com';
+      var api = 'https://' + host + '/repos/' + u + '/' + r + '/contents/' + p;
+      var sha;
+      try {
+        var g = await fetch(api, { headers: { Authorization: 'Bearer ' + tk } });
+        if (g.ok) { var j = await g.json(); sha = j.sha; }
+      } catch (e) {}
+      var b64 = btoa(unescape(encodeURIComponent(ct)));
+      var res = await fetch(api, {
+        method: 'PUT',
+        headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: 'Atualizado via JarvisCode Studio', content: b64, sha: sha })
+      });
+      st.textContent = res.ok ? 'Salvo no GitHub com sucesso!' : 'Erro (' + res.status + ').';
+    }
+    listar();
+  </script>
+</body>
+</html>
